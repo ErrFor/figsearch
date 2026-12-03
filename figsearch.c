@@ -8,6 +8,10 @@ typedef struct {
     unsigned char *pixels;
 } Image;
 
+typedef struct {
+    int r1, c1, r2, c2;
+} Figure;
+
 void print_help(const char *program_name) {
     printf("Usage:\n");
     printf("  %s --help\n", program_name);
@@ -60,6 +64,32 @@ bool load_image(const char *filename, Image *img) {
     return true;
 }
 
+unsigned char get_pixel(const Image *img, int row, int col) {
+    return img->pixels[(size_t)row * img->cols + col];
+}
+
+bool find_hline(const Image *img, Figure *result) {
+    int max_length = 0;
+    for(int row = 0; row < img->rows; row++){
+        int current_length = 0;
+        for(int col = 0; col < img->cols; col++){
+            if(get_pixel(img, row, col) == 1){
+                current_length++;
+                if(current_length > max_length){
+                    max_length = current_length;
+                    result->r1 = row;
+                    result->c1 = col - current_length + 1;
+                    result->r2 = row;
+                    result->c2 = col;
+                }
+            }else{
+                current_length = 0;
+            }
+        }
+    }
+    return max_length > 0;
+}
+
 int main(int argc, char *argv[]){
 
     if(argc == 2 && strcmp(argv[1], "--help") == 0){
@@ -88,6 +118,13 @@ int main(int argc, char *argv[]){
 
     if (strcmp(argv[1], "test") == 0) {
         printf("Valid\n");
+    } else if (strcmp(argv[1], "hline") == 0) {
+        Figure result;
+        if (find_hline(&img, &result)) {
+            printf("%d %d %d %d\n", result.r1, result.c1, result.r2, result.c2);
+        } else {
+            printf("Not found\n");
+        }
     }
 
     free(img.pixels);
