@@ -70,19 +70,19 @@ unsigned char get_pixel(const Image *img, int row, int col) {
 
 bool find_hline(const Image *img, Figure *result) {
     int max_length = 0;
-    for(int row = 0; row < img->rows; row++){
+    for(int row = 0; row < img->rows; row++) {
         int current_length = 0;
-        for(int col = 0; col < img->cols; col++){
-            if(get_pixel(img, row, col) == 1){
+        for(int col = 0; col < img->cols; col++) {
+            if(get_pixel(img, row, col) == 1) {
                 current_length++;
-                if(current_length > max_length){
+                if(current_length > max_length) {
                     max_length = current_length;
                     result->r1 = row;
                     result->c1 = col - current_length + 1;
                     result->r2 = row;
                     result->c2 = col;
                 }
-            }else{
+            }else {
                 current_length = 0;
             }
         }
@@ -90,23 +90,23 @@ bool find_hline(const Image *img, Figure *result) {
     return max_length > 0;
 }
 
-bool find_vline(const Image *img, Figure *result){
+bool find_vline(const Image *img, Figure *result) {
     int max_length = 0;
-    for(int col = 0; col < img->cols; col++){
+    for(int col = 0; col < img->cols; col++) {
         int current_length = 0;
-        for(int row = 0; row < img->rows; row++){
-            if(get_pixel(img, row, col) == 1){
+        for(int row = 0; row < img->rows; row++) {
+            if(get_pixel(img, row, col) == 1) {
                 current_length++;
                 int start_row = row - current_length + 1;
                 if(current_length > max_length ||
-                   (current_length == max_length && start_row < result->r1)){
+                   (current_length == max_length && start_row < result->r1)) {
                     max_length = current_length;
-                    result->r1 = row - current_length + 1;
+                    result->r1 = start_row;
                     result->c1 = col;
                     result->r2 = row;
                     result->c2 = col;
                 }
-            }else{
+            }else {
                 current_length = 0;
             }
         }
@@ -150,9 +150,9 @@ bool find_square(const Image *img, Figure *result) {
     return false;
 }
 
-int main(int argc, char *argv[]){
+int main(int argc, char *argv[]) {
 
-    if(argc == 2 && strcmp(argv[1], "--help") == 0){
+    if(argc == 2 && strcmp(argv[1], "--help") == 0) {
         print_help(argv[0]);
         return 0;
     }
@@ -178,27 +178,23 @@ int main(int argc, char *argv[]){
 
     if (strcmp(argv[1], "test") == 0) {
         printf("Valid\n");
-    } else if (strcmp(argv[1], "hline") == 0) {
+    } else {
         Figure result;
-        if (find_hline(&img, &result)) {
+        bool found = false;
+
+        if (strcmp(argv[1], "hline") == 0)
+            found = find_hline(&img, &result);
+        
+        else if (strcmp(argv[1], "vline") == 0)
+            found = find_vline(&img, &result);
+
+        else if (strcmp(argv[1], "square") == 0)
+            found = find_square(&img, &result);
+
+        if (found) 
             printf("%d %d %d %d\n", result.r1, result.c1, result.r2, result.c2);
-        } else {
+        else
             printf("Not found\n");
-        }
-    } else if (strcmp(argv[1], "vline") == 0) {
-        Figure result;
-        if (find_vline(&img, &result)) {
-            printf("%d %d %d %d\n", result.r1, result.c1, result.r2, result.c2);
-        } else {
-            printf("Not found\n");
-        }
-    } else if (strcmp(argv[1], "square") == 0) {
-        Figure result;
-        if (find_square(&img, &result)) {
-            printf("%d %d %d %d\n", result.r1, result.c1, result.r2, result.c2);
-        } else {
-            printf("Not found\n");
-        }
     }
 
     free(img.pixels);
