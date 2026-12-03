@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 
 // Bitmap stored as a one-dimensional array in row-major order
 typedef struct {
