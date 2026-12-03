@@ -114,6 +114,42 @@ bool find_vline(const Image *img, Figure *result){
     return max_length > 0;
 }
 
+bool is_square(const Image *img, int row, int col, int size) {
+    int end_row = row + size - 1;
+    int end_col = col + size - 1;
+
+    for (int i = 0; i < size; i++) {
+        if (get_pixel(img, row, col + i) != 1 ||
+            get_pixel(img, end_row, col + i) != 1 ||
+            get_pixel(img, row + i, col) != 1 ||
+            get_pixel(img, row + i, end_col) != 1) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+bool find_square(const Image *img, Figure *result) {
+    int max_size = img->rows < img->cols ? img->rows : img->cols;
+
+    for (int size = max_size; size > 0; size--) {
+        for (int row = 0; row <= img->rows - size; row++) {
+            for (int col = 0; col <= img->cols - size; col++) {
+                if (is_square(img, row, col, size)) {
+                    result->r1 = row;
+                    result->c1 = col;
+                    result->r2 = row + size - 1;
+                    result->c2 = col + size - 1;
+                    return true;
+                }
+            }
+        }
+    }
+
+    return false;
+}
+
 int main(int argc, char *argv[]){
 
     if(argc == 2 && strcmp(argv[1], "--help") == 0){
@@ -152,6 +188,13 @@ int main(int argc, char *argv[]){
     } else if (strcmp(argv[1], "vline") == 0) {
         Figure result;
         if (find_vline(&img, &result)) {
+            printf("%d %d %d %d\n", result.r1, result.c1, result.r2, result.c2);
+        } else {
+            printf("Not found\n");
+        }
+    } else if (strcmp(argv[1], "square") == 0) {
+        Figure result;
+        if (find_square(&img, &result)) {
             printf("%d %d %d %d\n", result.r1, result.c1, result.r2, result.c2);
         } else {
             printf("Not found\n");
