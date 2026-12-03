@@ -1,7 +1,7 @@
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
+// Bitmap stored as a one-dimensional array in row-major order
 typedef struct {
     int rows;
     int cols;
@@ -23,6 +23,8 @@ void print_help(const char *program_name) {
     printf("  square - Find the largest square.\n");
 }
 
+// Loads and validates a bitmap from a text file
+// Returns false if the file is invalid or cannot be loaded
 bool load_image(const char *filename, Image *img) {
     FILE *file = fopen(filename, "r");
     if (file == NULL) {
@@ -64,10 +66,13 @@ bool load_image(const char *filename, Image *img) {
     return true;
 }
 
+// Converts two-dimensional coordinates to a one-dimensional array index
 unsigned char get_pixel(const Image *img, int row, int col) {
     return img->pixels[(size_t)row * img->cols + col];
 }
 
+// Update only for a strictly longer line to preserve
+// the first occurrence when multiple lines have equal length
 bool find_hline(const Image *img, Figure *result) {
     int max_length = 0;
     for(int row = 0; row < img->rows; row++) {
@@ -90,6 +95,7 @@ bool find_hline(const Image *img, Figure *result) {
     return max_length > 0;
 }
 
+// For lines of equal length, prefer the one starting in the uppermost row
 bool find_vline(const Image *img, Figure *result) {
     int max_length = 0;
     for(int col = 0; col < img->cols; col++) {
@@ -114,6 +120,7 @@ bool find_vline(const Image *img, Figure *result) {
     return max_length > 0;
 }
 
+// Check all four sides of the square, ignoring its interior
 bool is_square(const Image *img, int row, int col, int size) {
     int end_row = row + size - 1;
     int end_col = col + size - 1;
@@ -130,6 +137,8 @@ bool is_square(const Image *img, int row, int col, int size) {
     return true;
 }
 
+// Search from the largest possible square to the smallest
+// The first valid square satisfies both size and position requirements
 bool find_square(const Image *img, Figure *result) {
     int max_size = img->rows < img->cols ? img->rows : img->cols;
 
